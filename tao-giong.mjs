@@ -62,5 +62,8 @@ for (const { t, c } of list) {
 // Xóa file của câu không còn dùng.
 let removed = 0;
 for (const f of fs.readdirSync('audio')) if (f.endsWith('.mp3') && !want.has('audio/' + f)) { fs.unlinkSync('audio/' + f); removed++; }
+// Danh sách file đã có, để app biết câu nào đọc bằng giọng Azure.
+const have = [...want].map(f => f.slice(6)).filter(f => fs.existsSync('audio/' + f)).sort();
+fs.writeFileSync('audio/index.json', JSON.stringify({ files: have }));
 console.log(`Xong: tạo mới ${made}, lỗi ${failed}, xóa ${removed}, tổng ${want.size} câu.`);
-if (failed) process.exit(1);
+if (failed) console.log('Còn ' + failed + ' câu chưa tạo được; lần chạy sau sẽ tạo tiếp.');
