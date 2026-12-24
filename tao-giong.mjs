@@ -1,0 +1,66 @@
+// Tạo giọng đọc Azure cho App Chùa.
+// Đọc danh sách câu trong temple.zip (voice-texts.json), tạo file MP3 còn thiếu vào thư mục audio/.
+// Khóa Azure lấy từ biến môi trường AZURE_SPEECH_KEY và AZURE_SPEECH_REGION (GitHub Secrets).
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+
+const KEY = (process.env.AZURE_SPEECH_KEY || '').trim();
+const REGION = (process.env.AZURE_SPEECH_REGION || 'southeastasia').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+if (!KEY) { console.error('Chưa có AZURE_SPEECH_KEY trong GitHub Secrets.'); process.exit(1); }
+
+const VOICE = {
+  km: { lang: 'km-KH', name: 'km-KH-SreymomNeural', rate: '-8%' },
+  vi: { lang: 'vi-VN', name: 'vi-VN-HoaiMyNeural', rate: '0%' },
+  en: { lang: 'en-US', name: 'en-US-AvaNeural', rate: '0%' },
+};
+
+// Cùng công thức với voiceAudioUrl() trong index.html.
+function fileName(text, code) {
+  let h = 2166136261, h2 = 5381;
+  for (let i = 0; i < text.length; i++) {
+    h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
+    h2 = (Math.imul(h2, 33) + text.charCodeAt(i)) >>> 0;
+  }
+  return code.toLowerCase().slice(0, 2) + '-' + h.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0') + '.mp3';
+}
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function tts(text, v) {
+  const ssml = `<speak version='1.0' xml:lang='${v.lang}'><voice name='${v.name}'><prosody rate='${v.rate}'>${esc(text)}</prosody></voice></speak>`;
+  for (let tryNo = 1; tryNo <= 6; tryNo++) {
+    const r = await fetch(`https://${REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+      method: 'POST',
+      headers: {
+        'Ocp-Apim-Subscription-Key': KEY,
+        'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
+        'User-Agent': 'wat-trigoda-voice',
+      },
+      body: ssml,
+    });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    if (r.status === 401 || r.status === 403) throw new Error('Khóa Azure sai hoặc sai vùng (' + r.status + ').');
+    await sleep(r.status === 429 ? 15000 * tryNo : 2000 * tryNo); // gói Free: khoảng 20 lần mỗi phút
+  }
+  throw new Error('Azure không trả lời: ' + text.slice(0, 40));
+}
+
+const list = JSON.parse(execFileSync('unzip', ['-p', 'temple.zip', 'voice-texts.json'], { maxBuffer: 64 << 20 }).toString('utf8'));
+fs.mkdirSync('audio', { recursive: true });
+const want = new Set();
+let made = 0, failed = 0;
+for (const { t, c } of list) {
+  const v = VOICE[c]; if (!v || !t) continue;
+  const f = 'audio/' + fileName(t, c);
+  want.add(f);
+  if (fs.existsSync(f) && fs.statSync(f).size > 500) continue;
+  try { fs.writeFileSync(f, await tts(t, v)); made++; if (made % 50 === 0) console.log('Đã tạo', made); }
+  catch (e) { failed++; console.error(e.message); if (/Khóa Azure/.test(e.message)) process.exit(1); }
+  await sleep(3100); // giữ dưới 20 lần mỗi phút (gói Free)
+}
+// Xóa file của câu không còn dùng.
+let removed = 0;
+for (const f of fs.readdirSync('audio')) if (f.endsWith('.mp3') && !want.has('audio/' + f)) { fs.unlinkSync('audio/' + f); removed++; }
+console.log(`Xong: tạo mới ${made}, lỗi ${failed}, xóa ${removed}, tổng ${want.size} câu.`);
+if (failed) process.exit(1);
