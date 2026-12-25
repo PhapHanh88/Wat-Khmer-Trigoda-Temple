@@ -1,6 +1,0 @@
-{
-  "name": "temple",
-  "compatibility_date": "2026-12-20",
-  "workers_dev": true,
-  "assets": { "directory": "./public" }
-}
