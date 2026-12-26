@@ -1,0 +1,18 @@
+# ===== BẢNG THÔNG BÁO CỦA CHÙA =====
+# Dòng nào bắt đầu bằng dấu # thì app không hiện.
+#
+# Cách viết một tin:
+#   HẾT HẠN: ngày/tháng/năm   (qua ngày này tin tự ẩn; không cần thì bỏ dòng này)
+#   VI: tựa tiếng Việt, xuống dòng rồi viết nội dung
+#   EN: tựa tiếng Anh, xuống dòng rồi viết nội dung
+#   KM: tựa tiếng Khmer, xuống dòng rồi viết nội dung
+# Giữa hai tin để một dòng ---
+# Tiếng nào không viết thì người dùng tiếng đó không thấy tin.
+
+HẾT HẠN: 15/1/2027
+VI: Chúc Mừng Năm Mới 2027
+Kính chúc quý Phật tử và gia đình một năm mới an vui, khỏe mạnh và tinh tấn trong Chánh pháp.
+EN: Happy New Year 2027
+May you and your family have a year of peace, good health, and growth in the Dhamma.
+KM: សួស្តីឆ្នាំថ្មី ២០២៧
+សូមជូនពរពុទ្ធបរិស័ទ និងក្រុមគ្រួសារ ឲ្យមានសេចក្តីសុខ សុខភាពល្អ និងចម្រើនក្នុងព្រះធម៌។
