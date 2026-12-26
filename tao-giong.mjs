@@ -49,14 +49,17 @@ async function tts(text, v) {
 const list = JSON.parse(execFileSync('unzip', ['-p', 'temple.zip', 'voice-texts.json'], { maxBuffer: 64 << 20 }).toString('utf8'));
 fs.mkdirSync('audio', { recursive: true });
 const want = new Set();
-let made = 0, failed = 0;
+let made = 0, failed = 0, streak = 0;
+const T0 = Date.now(), LIMIT = Number(process.env.MAX_MS) || 5 * 3600e3; // dừng trước giới hạn 6 giờ của GitHub để kịp lưu
 for (const { t, c } of list) {
   const v = VOICE[c]; if (!v || !t) continue;
   const f = 'audio/' + fileName(t, c);
   want.add(f);
   if (fs.existsSync(f) && fs.statSync(f).size > 500) continue;
-  try { fs.writeFileSync(f, await tts(t, v)); made++; if (made % 50 === 0) console.log('Đã tạo', made); }
-  catch (e) { failed++; console.error(e.message); if (/Khóa Azure/.test(e.message)) process.exit(1); }
+  // Hết lượt miễn phí trong tháng hoặc sắp hết giờ: thôi tạo thêm, vẫn lưu các câu đã xong.
+  if (streak >= 3 || Date.now() - T0 > LIMIT) { failed++; continue; }
+  try { fs.writeFileSync(f, await tts(t, v)); made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
+  catch (e) { failed++; streak++; console.error(e.message); if (/Khóa Azure/.test(e.message)) process.exit(1); }
   await sleep(3100); // giữ dưới 20 lần mỗi phút (gói Free)
 }
 // Xóa file của câu không còn dùng.
