@@ -33,4 +33,5 @@ jobs:
           git add -A audio
           if git diff --cached --quiet; then echo "Khong co gi moi"; exit 0; fi
           git commit -m "Cap nhat giong doc Azure"
+          git pull --rebase
           git push
