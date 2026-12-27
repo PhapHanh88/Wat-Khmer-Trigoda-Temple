@@ -1,14 +1,53 @@
-name: Xem code chia se
+name: Sua heading chia se
 
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  xem:
+  sua:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Tim doan code chia se
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sua heading va ten chua trong temple.zip
         run: |
           unzip -p temple.zip index.html > index.html
-          grep -n -C 60 "Muốn lưu hình" index.html || grep -n -C 60 "Chùa Khmer Trigoda" index.html
+          node -e '
+            const fs = require("fs");
+            let s = fs.readFileSync("index.html", "utf8");
+            const reps = [
+              ["tem:\x27Chùa Khmer Trigoda\x27", "tem:\x27Wat Khmer Trigoda Temple — Jothignano Chuon-Nath\x27"],
+              ["tem:\x27Wat Khmer Trigoda Temple\x27", "tem:\x27Wat Khmer Trigoda Temple — Jothignano Chuon-Nath\x27"],
+              ["tem:\x27វត្តខ្មែរត្រៃកូដ\x27", "tem:\x27វត្តខ្មែរត្រៃកូដ ជោតញ្ញាណោ ជួន-ណាត\x27"],
+              [
+                "function icon(){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=\x27icon-512.png\x27})}",
+                "function icon(){return new Promise(function(r){var h=document.querySelector(\x27.brand-box img\x27);var u=h&&h.src?h.src:\x27icon-512.png\x27;var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=u})}"
+              ],
+              [
+                "g.textAlign=\x27center\x27;g.textBaseline=\x27middle\x27;var y=110;if(im){g.save();g.beginPath();g.arc(W/2,y+75,75,0,7);g.clip();g.drawImage(im,W/2-75,y,150,150);g.restore();y+=190}",
+                "g.textAlign=\x27center\x27;g.textBaseline=\x27middle\x27;var y=84;if(im){var r0=(im.naturalWidth||im.width||1)/(im.naturalHeight||im.height||1),ih=260,iw=ih*r0;if(iw>860){iw=860;ih=iw/r0}g.save();g.globalCompositeOperation=\x27multiply\x27;g.drawImage(im,W/2-iw/2,y,iw,ih);g.restore();y+=ih+36}"
+              ]
+            ];
+            for (const [a, b] of reps) {
+              if (!s.includes(a)) throw new Error("Khong tim thay: " + a.slice(0, 40));
+              s = s.replace(a, b);
+            }
+            s = s.replace(/g\.fillText\(t\.tem,([^,]+),([^,)]+)\)/g, "g.fillText(t.tem,$1,$2,W-180)");
+            fs.writeFileSync("index.html", s);
+          '
+          zip -u temple.zip index.html
+          rm -f index.html
+      - name: Luu temple.zip moi len GitHub
+        run: |
+          git config user.name "sua-heading"
+          git config user.email "sua-heading@users.noreply.github.com"
+          git add temple.zip
+          if git diff --cached --quiet; then echo "Khong co gi thay doi"; exit 0; fi
+          git commit -m "Cap nhat heading va ten chua khi chia se"
+          git pull --rebase
+          git push
