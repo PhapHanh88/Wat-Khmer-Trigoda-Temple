@@ -26,8 +26,10 @@ function fileName(text, code) {
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function tts(text, v) {
-  const ssml = `<speak version='1.0' xml:lang='${v.lang}'><voice name='${v.name}'><prosody rate='${v.rate}'>${esc(text)}</prosody></voice></speak>`;
+// segs: câu có nhiều thứ tiếng thì mỗi đoạn một giọng, ví dụ địa chỉ tiếng Anh trong câu tiếng Việt.
+async function tts(text, v, segs) {
+  const part = (x, w) => `<voice name='${w.name}'><prosody rate='${w.rate}'>${esc(x)}</prosody></voice>`;
+  const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${v.lang}'>${segs ? segs.map(([c, x]) => part(x, VOICE[c] || v)).join('') : part(text, v)}</speak>`;
   for (let tryNo = 1; tryNo <= 6; tryNo++) {
     const r = await fetch(`https://${REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'POST',
@@ -51,14 +53,14 @@ fs.mkdirSync('audio', { recursive: true });
 const want = new Set();
 let made = 0, failed = 0, streak = 0;
 const T0 = Date.now(), LIMIT = Number(process.env.MAX_MS) || 5 * 3600e3; // dừng trước giới hạn 6 giờ của GitHub để kịp lưu
-for (const { t, c } of list) {
+for (const { t, c, s } of list) {
   const v = VOICE[c]; if (!v || !t) continue;
   const f = 'audio/' + fileName(t, c);
   want.add(f);
   if (fs.existsSync(f) && fs.statSync(f).size > 500) continue;
   // Hết lượt miễn phí trong tháng hoặc sắp hết giờ: thôi tạo thêm, vẫn lưu các câu đã xong.
   if (streak >= 3 || Date.now() - T0 > LIMIT) { failed++; continue; }
-  try { fs.writeFileSync(f, await tts(t, v)); made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
+  try { fs.writeFileSync(f, await tts(t, v, s)); made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
   catch (e) { failed++; streak++; console.error(e.message); if (/Khóa Azure/.test(e.message)) process.exit(1); }
   await sleep(3100); // giữ dưới 20 lần mỗi phút (gói Free)
 }
