@@ -1,0 +1,14 @@
+name: Xem code chia se
+
+on:
+  workflow_dispatch:
+
+jobs:
+  xem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tim doan code chia se
+        run: |
+          unzip -p temple.zip index.html > index.html
+          grep -n -C 60 "Muốn lưu hình" index.html || grep -n -C 60 "Chùa Khmer Trigoda" index.html
