@@ -1,4 +1,4 @@
-name: An ten chua o chan the
+name: Nang cap app chua toan dien
 
 on:
   workflow_dispatch:
@@ -7,33 +7,115 @@ permissions:
   contents: write
 
 jobs:
-  sua:
+  nangcap:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: An ten chua o chan the trong temple.zip
+      - name: Ap dung 3 nang cap vao temple.zip
         run: |
           unzip -p temple.zip index.html > index.html
           node -e '
             const fs = require("fs");
             let s = fs.readFileSync("index.html", "utf8");
-            if (!s.includes("0&&g.fillText(t.tem,")) {
-              if (!s.includes("g.fillText(t.tem,")) throw new Error("Khong tim thay dong ten chua");
-              s = s.replace(/g\.fillText\(t\.tem,/g, "0&&g.fillText(t.tem,");
+
+            // 1. Nang cap The chia se: net gap doi (2160x2700) + vien vang doi
+            if (s.includes("c.width=W;c.height=H;") && !s.includes("g.scale(2,2)")) {
+              s = s.replace("c.width=W;c.height=H;", "c.width=W*2;c.height=H*2;g.scale(2,2);");
             }
+            const borderTarget = "g.strokeStyle=\x27#C59B27\x27;g.lineWidth=5;g.stroke();";
+            const borderUpgrade = borderTarget + "g.beginPath();if(g.roundRect)g.roundRect(70,70,W-140,H-140,34);else g.rect(70,70,W-140,H-140);g.strokeStyle=\x27rgba(197,155,39,0.55)\x27;g.lineWidth=2.5;g.stroke();";
+            if (s.includes(borderTarget) && !s.includes("W-140,H-140,34")) {
+              s = s.replace(borderTarget, borderUpgrade);
+            }
+
+            // 2. Nang cap UI/UX cho nguoi lon tuoi + nut len dau trang
+            const cssBlock = `<style id="upgrade-v2-css">
+              :root { --base-font-size: 18px; --ink: #1C140E; }
+              .sutta-reader-box, .viet-verse, .pali-verse, .km-verse { line-height: 1.85 !important; }
+              button, .btn, .nav-btn { min-height: 44px; }
+              #btn-scroll-top {
+                position: fixed; right: 16px; bottom: 82px; z-index: 9990;
+                width: 48px; height: 48px; border-radius: 50%;
+                background: var(--burgundy, #6B1D1D); color: #FFF3D0;
+                border: 2px solid var(--gold, #C59B27); font-size: 22px; font-weight: 800;
+                box-shadow: 0 4px 14px rgba(0,0,0,0.35); cursor: pointer;
+                display: none; align-items: center; justify-content: center;
+              }
+              #btn-scroll-top.show { display: flex; }
+              #kx-ss {
+                position: absolute; right: 48px; top: 0; width: 46px; height: 44px;
+                border: 0; background: none; color: var(--gold-light, #E8C96B);
+                cursor: pointer; display: flex; align-items: center; justify-content: center;
+              }
+              #kx-ss svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+              .kx-tw { padding-right: 98px !important; }
+            </style>`;
+            if (!s.includes("id=\"upgrade-v2-css\"")) {
+              s = s.replace("</head>", cssBlock + "\n</head>");
+            }
+
+            // 3. Toi uu tai anh + nut len dau trang + chia se bai Kinh
+            const jsBlock = `<script id="upgrade-v2-js">
+            (function(){
+              // Lazy-load anh giup mo app nhanh hon
+              function optImgs(){
+                document.querySelectorAll("img").forEach(function(im, idx){
+                  if(idx > 1 && !im.hasAttribute("loading")) im.setAttribute("loading","lazy");
+                  if(!im.hasAttribute("decoding")) im.setAttribute("decoding","async");
+                });
+              }
+              optImgs();
+              setTimeout(optImgs, 1200);
+
+              // Nut cuon len dau trang
+              var topBtn = document.createElement("button");
+              topBtn.id = "btn-scroll-top";
+              topBtn.type = "button";
+              topBtn.setAttribute("aria-label", "Lên đầu trang");
+              topBtn.textContent = "↑";
+              topBtn.onclick = function(){ window.scrollTo({top: 0, behavior: "smooth"}); };
+              document.body.appendChild(topBtn);
+              window.addEventListener("scroll", function(){
+                topBtn.classList.toggle("show", window.scrollY > 360);
+              }, {passive: true});
+
+              // Nut chia se bai Kinh dang doc
+              function addSuttaShare(){
+                var t = document.getElementById("active-sutta-title");
+                if(!t || !t.parentNode || document.getElementById("kx-ss")) return;
+                var b = document.createElement("button");
+                b.type = "button"; b.id = "kx-ss"; b.title = "Chia sẻ bài Kinh";
+                b.innerHTML = "<svg viewBox=\x270 0 24 24\x27><path d=\x27M12 15V4M8 7.5 12 3.5l4 4M6 11H5v9.5h14V11h-1\x27/></svg>";
+                b.onclick = function(){
+                  var title = (t.textContent || "").trim();
+                  var area = document.getElementById("sutta-scroll-area");
+                  var excerpt = area ? (area.innerText || "").trim().slice(0, 320) : "";
+                  var text = title + "\\n\\n" + excerpt + (excerpt.length >= 320 ? "..." : "") + "\\n\\nWat Khmer Trigoda Temple — Jothignano Chuon-Nath\\n" + location.href;
+                  if(navigator.share){ navigator.share({title: title, text: text}).catch(function(){}); }
+                  else if(navigator.clipboard){ navigator.clipboard.writeText(text).then(function(){ alert("Đã chép đoạn Kinh để chia sẻ!"); }); }
+                };
+                t.parentNode.appendChild(b);
+              }
+              setInterval(addSuttaShare, 1000);
+            })();
+            </script>`;
+            if (!s.includes("id=\"upgrade-v2-js\"")) {
+              s = s.replace("</body>", jsBlock + "\n</body>");
+            }
+
             fs.writeFileSync("index.html", s);
           '
           zip -u temple.zip index.html
           rm -f index.html
       - name: Luu temple.zip moi len GitHub
         run: |
-          git config user.name "sua-heading"
-          git config user.email "sua-heading@users.noreply.github.com"
+          git config user.name "nang-cap-app"
+          git config user.email "nang-cap-app@users.noreply.github.com"
           git add temple.zip
           if git diff --cached --quiet; then echo "Khong co gi thay doi"; exit 0; fi
-          git commit -m "An ten chua o chan the chia se"
+          git commit -m "Nang cap the chia se 4K, giao dien de doc va toi uu toc do"
           git pull --rebase
           git push
