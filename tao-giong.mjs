@@ -31,7 +31,8 @@ async function tts(text, v, segs) {
   const part = (x, w) => `<voice name='${w.name}'><prosody rate='${w.rate}'>${esc(x)}</prosody></voice>`;
   const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${v.lang}'>${segs ? segs.map(([c, x]) => part(x, VOICE[c] || v)).join('') : part(text, v)}</speak>`;
   for (let tryNo = 1; tryNo <= 6; tryNo++) {
-    const r = await fetch(`https://${REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    let r;
+    try { r = await fetch(`https://${REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'POST',
       headers: {
         'Ocp-Apim-Subscription-Key': KEY,
@@ -40,8 +41,11 @@ async function tts(text, v, segs) {
         'User-Agent': 'wat-trigoda-voice',
       },
       body: ssml,
+      signal: AbortSignal.timeout(60000),
     });
-    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    // File quá nhỏ là file hỏng: thử lại, không lưu.
+    if (r.ok) { const b = Buffer.from(await r.arrayBuffer()); if (b.length > 500) return b; }
+    } catch { r = { status: 0 }; } // rớt mạng hoặc chờ quá lâu: thử lại
     if (r.status === 401 || r.status === 403) throw new Error('Khóa Azure sai hoặc sai vùng (' + r.status + ').');
     await sleep(r.status === 429 ? 15000 * tryNo : 2000 * tryNo); // gói Free: khoảng 20 lần mỗi phút
   }
@@ -49,6 +53,8 @@ async function tts(text, v, segs) {
 }
 
 const list = JSON.parse(execFileSync('unzip', ['-p', 'temple.zip', 'voice-texts.json'], { maxBuffer: 64 << 20 }).toString('utf8'));
+// Danh sách rỗng hoặc quá ngắn là temple.zip bị lỗi: dừng ngay, không xóa giọng đang có.
+if (!Array.isArray(list) || list.length < 1000) { console.error('Danh sách câu trong temple.zip không đúng (' + (list && list.length) + ' câu). Dừng lại, giữ nguyên giọng cũ.'); process.exit(1); }
 fs.mkdirSync('audio', { recursive: true });
 const want = new Set();
 let made = 0, failed = 0, streak = 0;
