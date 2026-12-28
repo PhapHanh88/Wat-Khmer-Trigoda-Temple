@@ -64,7 +64,7 @@ let used=0,skipped=0,need=0;
 const counts={vi:0,km:0,en:0};
 const valid=f=>fs.existsSync(f)&&fs.statSync(f).size>500;
 // 3 nguyên âm độc lập tiếng Khmer đứng lẻ mà giọng Azure km-KH-SreymomNeural không phát âm được: bỏ qua để không báo lỗi cả lượt chạy.
-const SKIP_KM = new Set(['ឮ', 'ឩ', 'ឳ']);
+const SKIP_KM = new Set(['ឭ', 'ឩ', 'ឳ']);
 let made = 0, failed = 0, streak = 0;
 const T0 = Date.now(), LIMIT = Number(process.env.MAX_MS) || 5 * 3600e3; // dừng trước giới hạn 6 giờ của GitHub để kịp lưu
 for (const { t, c, s } of list) {
