@@ -6,7 +6,8 @@ import fs from 'node:fs';
 
 const KEY = (process.env.AZURE_SPEECH_KEY || '').trim();
 const REGION = (process.env.AZURE_SPEECH_REGION || 'southeastasia').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-if (!KEY) { console.error('Chưa có AZURE_SPEECH_KEY trong GitHub Secrets.'); process.exit(1); }
+const check=process.argv.includes('--check');
+if (!check && !KEY) { console.error('Chưa có AZURE_SPEECH_KEY trong GitHub Secrets.'); process.exit(1); }
 
 const VOICE = {
   km: { lang: 'km-KH', name: 'km-KH-SreymomNeural', rate: '-8%' },
@@ -57,24 +58,34 @@ const list = JSON.parse(execFileSync('unzip', ['-p', 'temple.zip', 'voice-texts.
 if (!Array.isArray(list) || list.length < 1000) { console.error('Danh sách câu trong temple.zip không đúng (' + (list && list.length) + ' câu). Dừng lại, giữ nguyên giọng cũ.'); process.exit(1); }
 fs.mkdirSync('audio', { recursive: true });
 const want = new Set();
+const budget=Number(process.env.MAX_CHARS||30000);
+if(!Number.isSafeInteger(budget)||budget<1)throw Error('MAX_CHARS must be a positive integer');
+let used=0,skipped=0,need=0;
+const counts={vi:0,km:0,en:0};
+const valid=f=>fs.existsSync(f)&&fs.statSync(f).size>500;
 let made = 0, failed = 0, streak = 0;
 const T0 = Date.now(), LIMIT = Number(process.env.MAX_MS) || 5 * 3600e3; // dừng trước giới hạn 6 giờ của GitHub để kịp lưu
 for (const { t, c, s } of list) {
-  const v = VOICE[c]; if (!v || !t) continue;
+  const v = VOICE[c]; if (!Object.hasOwn(counts,c)||typeof t!=='string'||!t.trim()||(s&&(!Array.isArray(s)||!s.every(([code,x])=>Object.hasOwn(counts,code)&&typeof x==='string'))))throw Error('Invalid voice record');
+  counts[c]++;
   const f = 'audio/' + fileName(t, c);
+  if(want.has(f))continue;
   want.add(f);
-  if (fs.existsSync(f) && fs.statSync(f).size > 500) continue;
+  if(valid(f))continue;
+  const chars=s?s.reduce((sum,x)=>sum+x[1].length,0):t.length;
+  need+=chars;
+  if(check||used+chars>budget||Date.now()-T0>LIMIT||streak>=3){skipped++;continue}
+  used+=chars;
   // Hết lượt miễn phí trong tháng hoặc sắp hết giờ: thôi tạo thêm, vẫn lưu các câu đã xong.
   if (streak >= 3 || Date.now() - T0 > LIMIT) { failed++; continue; }
-  try { fs.writeFileSync(f, await tts(t, v, s)); made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
-  catch (e) { failed++; streak++; console.error(e.message); if (/Khóa Azure/.test(e.message)) process.exit(1); }
+  try { fs.writeFileSync(f+".tmp", await tts(t, v, s));fs.renameSync(f+".tmp",f); made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
+  catch (e) { failed++; streak++; console.error(e.message); if (/Khóa Azure/.test(e.message)) streak=3; }
   await sleep(3100); // giữ dưới 20 lần mỗi phút (gói Free)
 }
-// Xóa file của câu không còn dùng.
-let removed = 0;
-for (const f of fs.readdirSync('audio')) if (f.endsWith('.mp3') && !want.has('audio/' + f)) { fs.unlinkSync('audio/' + f); removed++; }
-// Danh sách file đã có, để app biết câu nào đọc bằng giọng Azure.
-const have = [...want].map(f => f.slice(6)).filter(f => fs.existsSync('audio/' + f)).sort();
-fs.writeFileSync('audio/index.json', JSON.stringify({ files: have }));
-console.log(`Xong: tạo mới ${made}, lỗi ${failed}, xóa ${removed}, tổng ${want.size} câu.`);
-if (failed) console.log('Còn ' + failed + ' câu chưa tạo được; lần chạy sau sẽ tạo tiếp.');
+const files=[...want].filter(valid).map(f=>f.slice(6)).sort();
+console.log({counts,total:want.size,files:files.length,made,failed,skipped,used,need});
+if(!check){
+ fs.writeFileSync('audio/index.json.tmp',JSON.stringify({files}));
+ fs.renameSync('audio/index.json.tmp','audio/index.json');
+ if(failed)process.exitCode=1;
+}

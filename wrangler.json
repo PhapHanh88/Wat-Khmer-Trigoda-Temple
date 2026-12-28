@@ -2,5 +2,10 @@
   "name": "temple",
   "compatibility_date": "2026-12-20",
   "workers_dev": true,
-  "assets": { "directory": "./public" }
+  "assets": {
+    "directory": "./public"
+  },
+  "build": {
+    "command": "node build.mjs"
+  }
 }
