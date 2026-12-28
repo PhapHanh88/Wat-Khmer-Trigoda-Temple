@@ -1,4 +1,4 @@
-# Wat Khmer Trigoda Temple V74
+# Wat Khmer Trigoda Temple V75
 
 ## Nghe thử trên điện thoại
 
@@ -20,9 +20,9 @@ Mở Học → Nghe thử giọng đọc. Chọn từng tiếng. Máy cần có 
 - pi-lesson-1-1.mp3 cho ví dụ 1 của bài 1, cũng là mẫu nghe thử Pāḷi. Tăng số bài và ví dụ từ 1 theo PALI_LESSONS.
 - Kiểm tra giọng trên máy thật ở âm lượng thấp trước khi phát ở chùa. Kiểm tra âm dài, âm ngắn, phụ âm đôi, phụ âm bật hơi và ngắt câu với người thông thạo Pāḷi.
 
-## Cập nhật từ bản V73
+## Cập nhật từ bản V74
 
-Giải nén gói ngoài. Nếu kho đang chạy bản V73 đầy đủ, chỉ cần thay temple.zip và build.mjs cùng tên ở thư mục gốc. Giữ audio và thông báo hiện tại. Không chép đè audio/thong-bao.txt nếu kho đã cập nhật tin. Trên Cloudflare giữ Build command trống, Deploy command là npx wrangler deploy, thư mục gốc là /. GitHub Actions có thể tự tạo giọng phát sinh phí nếu đã cài khóa Azure. Kiểm tra ngân sách trước khi thay temple.zip.
+Giải nén gói ngoài. Nếu kho đang chạy bản V74 đầy đủ, chỉ cần thay temple.zip và build.mjs cùng tên ở thư mục gốc. Giữ audio và thông báo hiện tại. Không chép đè audio/thong-bao.txt nếu kho đã cập nhật tin. Trên Cloudflare giữ Build command trống, Deploy command là npx wrangler deploy, thư mục gốc là /. GitHub Actions có thể tự tạo giọng phát sinh phí nếu đã cài khóa Azure. Kiểm tra ngân sách trước khi thay temple.zip.
 ## Giọng đọc
 
 - Kiểm tra miễn phí bằng `node tao-giong.mjs --check`. Lệnh này không gửi nội dung tới Azure.

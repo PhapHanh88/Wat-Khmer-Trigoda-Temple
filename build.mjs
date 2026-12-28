@@ -6,11 +6,12 @@ try{
  execFileSync('unzip',['-oq','temple.zip','-d',tmp]);
  const media=[],audio=[];
  fs.mkdirSync(tmp+'/audio',{recursive:true});
+ if(!fs.existsSync('audio'))throw Error('Missing audio folder');
  for(const f of fs.readdirSync('audio',{withFileTypes:true})){
   if(!f.isFile()||!(/^[\w .()-]+\.(mp3|mp4|pdf)$/i.test(f.name)||f.name==='thong-bao.txt'))continue;
   const from='audio/'+f.name,n=fs.statSync(from).size;
   if(n>25*1024*1024)throw Error('Over 25 MiB: '+from);
-  if(f.name.endsWith('.mp3')){if(n<=500)continue;audio.push(f.name)}
+  if(/\.mp3$/i.test(f.name)){if(n<=500)continue;audio.push(f.name)}
   if(/\.(pdf|mp4)$/i.test(f.name)){if(!n)continue;media.push(from)}
   fs.copyFileSync(from,tmp+'/'+from);
  }
@@ -26,5 +27,5 @@ try{
  if(fs.existsSync(dir))fs.renameSync(dir,tmp+'-prev');
  fs.renameSync(tmp,dir);
  if(fs.existsSync(tmp+'-prev'))fs.rmSync(tmp+'-prev',{recursive:true});
- console.log('Wat Trigoda V74 | MP3:',audio.length,'| PDF + MP4 in audio:',media.length);
+ console.log('Wat Trigoda V75 | MP3:',audio.length,'| PDF + MP4 in audio:',media.length);
 }finally{fs.rmSync(tmp,{force:true,recursive:true})}

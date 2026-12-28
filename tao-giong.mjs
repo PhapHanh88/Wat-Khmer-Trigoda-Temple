@@ -75,10 +75,7 @@ for (const { t, c, s } of list) {
   const chars=s?s.reduce((sum,x)=>sum+x[1].length,0):t.length;
   need+=chars;
   if(check||used+chars>budget||Date.now()-T0>LIMIT||streak>=3){skipped++;continue}
-  used+=chars;
-  // Hết lượt miễn phí trong tháng hoặc sắp hết giờ: thôi tạo thêm, vẫn lưu các câu đã xong.
-  if (streak >= 3 || Date.now() - T0 > LIMIT) { failed++; continue; }
-  try { fs.writeFileSync(f+".tmp", await tts(t, v, s));fs.renameSync(f+".tmp",f); made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
+  try { fs.writeFileSync(f+".tmp", await tts(t, v, s));fs.renameSync(f+".tmp",f); used+=chars; made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
   catch (e) { failed++; streak++; console.error(e.message); if (/Khóa Azure/.test(e.message)) streak=3; }
   await sleep(3100); // giữ dưới 20 lần mỗi phút (gói Free)
 }
