@@ -63,11 +63,14 @@ if(!Number.isSafeInteger(budget)||budget<1)throw Error('MAX_CHARS must be a posi
 let used=0,skipped=0,need=0;
 const counts={vi:0,km:0,en:0};
 const valid=f=>fs.existsSync(f)&&fs.statSync(f).size>500;
+// 3 nguyên âm độc lập tiếng Khmer đứng lẻ mà giọng Azure km-KH-SreymomNeural không phát âm được: bỏ qua để không báo lỗi cả lượt chạy.
+const SKIP_KM = new Set(['ឮ', 'ឩ', 'ឳ']);
 let made = 0, failed = 0, streak = 0;
 const T0 = Date.now(), LIMIT = Number(process.env.MAX_MS) || 5 * 3600e3; // dừng trước giới hạn 6 giờ của GitHub để kịp lưu
 for (const { t, c, s } of list) {
   const v = VOICE[c]; if (!Object.hasOwn(counts,c)||typeof t!=='string'||!t.trim()||(s&&(!Array.isArray(s)||!s.every(([code,x])=>Object.hasOwn(counts,code)&&typeof x==='string'))))throw Error('Invalid voice record');
   counts[c]++;
+  if (c === 'km' && SKIP_KM.has(t.trim())) continue;
   const f = 'audio/' + fileName(t, c);
   if(want.has(f))continue;
   want.add(f);
