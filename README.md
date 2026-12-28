@@ -1,34 +1,28 @@
-# Wat Khmer Trigoda Temple V73
+# Wat Khmer Trigoda Temple V74
 
-## Giao diện gọn hơn
+## Nghe thử trên điện thoại
 
-Chọn Khmer, Việt hoặc Anh cạnh ô tìm kiếm. App ghi nhớ lựa chọn trên thiết bị. Bản thư mời và ảnh chia sẻ vẫn có thể chọn ngôn ngữ riêng.
+Mở Học → Nghe thử giọng đọc. Chọn từng tiếng. Máy cần có giọng phù hợp hoặc có MP3 tương ứng trong kho của chùa. Đổi tiếng ở đầu trang để nghe bản dịch. Vào Kinh → Kinh Pháp Cú → Phẩm 3 để thử kệ 33–43. Phần tiếng Việt có thể chứa tên riêng và thuật ngữ Pāḷi nên cần nghe lại từng bài trước khi duyệt.
 
-Trang chủ có bốn lối tắt đến thư viện, cúng dường, gọi chùa và chỉ đường. Trên điện thoại, chạm tên chùa để về trang chủ. Vào Kinh để chọn Tụng kinh hoặc Kinh Pháp Cú. Vào Thêm để điều chỉnh giao diện.
+## Phạm vi
 
-Bản này giữ dữ liệu kinh của V72. Đã kiểm tra hiển thị, chưa hiệu đính toàn văn bản dịch. Trước khi đăng, nên nhờ quý Sư duyệt thuật ngữ Khmer và Pāḷi, thử đọc trên điện thoại thật và kiểm tra các tệp bổ sung trong kho đang dùng.
+- Bản thử giữ nguyên văn bản kinh. Đã kiểm tra mã chọn giọng và thứ tự kệ. Chưa thẩm định phát âm của máy hoặc thu âm người đọc.
+- Giọng Việt, Anh và Khmer dùng MP3 nếu có, sau đó thử giọng cùng ngôn ngữ trên thiết bị. Thiếu giọng phù hợp sẽ dừng. Tên riêng và địa chỉ trong một số thông báo có thể có ngôn ngữ riêng.
+- Đã bỏ 617 mục của phần kinh và bài học khỏi danh sách tạo giọng Khmer cũ, thêm 3 câu thử. Không xóa MP3 cũ. Không tự chuyển Pāḷi thành giọng Khmer. Bản quét dịch Khmer chưa có văn bản cần thu âm riêng. Trong 29 bài tụng chỉ namaskar_kh có trường dịch Khmer dạng chữ. Một số đoạn cũng thiếu bản dịch Việt hoặc Anh.
+- Đường dẫn Pariyatti mở trang nghe bên ngoài. Chọn PALI để nghe riêng phần Pāḷi. Đây là nguồn tham khảo, chưa được chùa duyệt. Không kèm MP3 của nguồn này.
 
-## Kinh Pháp Cú
+## Bổ sung bản đọc đã được chùa duyệt và cho phép sử dụng
 
-Mở Kinh Pháp Cú và nhập số kệ từ 1 đến 423, ví dụ 41 hoặc ៤១. Chọn khung Khmer và chạm vào kính lúp bên dưới kệ để xem bản dịch đậm nét. Dùng dấu cộng hoặc trừ rồi vuốt để đọc. Có thể đối chiếu với trang sách gốc ở cuối phẩm. Một số đoạn nguồn dịch chung nhiều kệ, nên số trên hình có thể là một khoảng.
+Đặt MP3 trong audio, dùng tên dưới đây và tạo lại bản triển khai. Chỉ thêm bản đọc đã nghe đối chiếu. Ứng dụng dựa vào tên tệp, chưa có khả năng tự xác minh cách phát âm.
 
-Trong cửa sổ chia sẻ, chọn Khmer, Việt hoặc Anh rồi chọn lưu PNG. Gửi dạng tệp để hạn chế ứng dụng nhắn tin nén lại ảnh. Khi sao chép chữ ở khung Khmer, phần bản quét vẫn là ảnh. Không có bản dịch đánh máy thay thế cho bản quét.
+- pi-dhp-001.mp3 đến pi-dhp-423.mp3 cho Pāḷi, km-dhp-001.mp3 đến km-dhp-423.mp3 cho bản dịch Khmer. Mỗi tệp đúng một kệ. Nút phát cạnh số kệ xuất hiện khi có tệp Pāḷi tương ứng. Nghe cả phẩm cần đủ tệp liên tiếp từ kệ đầu.
+- pi-sutta-mon.mp3 cho bài tụng Pāḷi thứ Hai, km-sutta-mon.mp3 cho bản dịch Khmer khi thiếu văn bản. Thay mon bằng id của bài trong SUTTAS_DB.
+- pi-lesson-1-1.mp3 cho ví dụ 1 của bài 1, cũng là mẫu nghe thử Pāḷi. Tăng số bài và ví dụ từ 1 theo PALI_LESSONS.
+- Kiểm tra giọng trên máy thật ở âm lượng thấp trước khi phát ở chùa. Kiểm tra âm dài, âm ngắn, phụ âm đôi, phụ âm bật hơi và ngắt câu với người thông thạo Pāḷi.
 
-Nguồn Pāḷi, bản Việt, bản Anh, bản quét tập 52, logo và thông tin chùa được giữ từ gói gốc. Phông Noto kèm giấy phép trong fonts/OFL.txt. Khi lần đầu mở bản quét cần có mạng.
+## Cập nhật từ bản V73
 
-
-## Cập nhật từ GitHub lên Cloudflare Workers
-
-1. Lưu một bản dự phòng của kho đang sử dụng. Giải nén gói ngoài. Giữ nguyên temple.zip bên trong.
-2. Chép đè các tệp cùng tên vào thư mục gốc của kho cũ, bao gồm .github/workflows/tao-giong.yml. Giữ lại các tệp khác trong audio, đặc biệt là MP3, sách PDF và video. Nếu đã sửa tin trên GitHub, hãy ghép nội dung trước khi thay audio/thong-bao.txt.
-3. Dùng Node 24 và unzip. Lệnh triển khai là `npx wrangler deploy`. Cấu hình wrangler.json tự chạy `node build.mjs` để giải nén và ghép audio vào public. Không cần thêm lệnh giải nén cũ. Nếu đã có thư mục public tự tạo, sao lưu và đổi tên trước. Không sửa trực tiếp bản sinh ra trong public.
-4. Để thử cục bộ, dùng `node build.mjs`, sau đó `python3 -m http.server 8080 --directory public` và mở http://localhost:8080. Để thử đóng gói mà không đăng, dùng `npx wrangler deploy --dry-run`.
-5. Khi triển khai xong, mở trang có mạng, tải lại một lần rồi thử chuyển ngôn ngữ, đọc tin, nghe và mở sách.
-
-## Bảng thông báo
-
-Sửa audio/thong-bao.txt theo mẫu. Tin tự ẩn sau ngày hết hạn theo giờ Los Angeles. Để bỏ mọi tin, giữ tệp và chỉ để các dòng chú thích bắt đầu bằng #.
-
+Giải nén gói ngoài. Nếu kho đang chạy bản V73 đầy đủ, chỉ cần thay temple.zip và build.mjs cùng tên ở thư mục gốc. Giữ audio và thông báo hiện tại. Không chép đè audio/thong-bao.txt nếu kho đã cập nhật tin. Trên Cloudflare giữ Build command trống, Deploy command là npx wrangler deploy, thư mục gốc là /. GitHub Actions có thể tự tạo giọng phát sinh phí nếu đã cài khóa Azure. Kiểm tra ngân sách trước khi thay temple.zip.
 ## Giọng đọc
 
 - Kiểm tra miễn phí bằng `node tao-giong.mjs --check`. Lệnh này không gửi nội dung tới Azure.

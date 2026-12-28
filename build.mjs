@@ -26,5 +26,5 @@ try{
  if(fs.existsSync(dir))fs.renameSync(dir,tmp+'-prev');
  fs.renameSync(tmp,dir);
  if(fs.existsSync(tmp+'-prev'))fs.rmSync(tmp+'-prev',{recursive:true});
- console.log('Wat Trigoda V73 | MP3:',audio.length,'| PDF + MP4 in audio:',media.length);
+ console.log('Wat Trigoda V74 | MP3:',audio.length,'| PDF + MP4 in audio:',media.length);
 }finally{fs.rmSync(tmp,{force:true,recursive:true})}
