@@ -1,4 +1,21 @@
-# Wat Khmer Trigoda Temple V71
+# Wat Khmer Trigoda Temple V73
+
+## Giao diện gọn hơn
+
+Chọn Khmer, Việt hoặc Anh cạnh ô tìm kiếm. App ghi nhớ lựa chọn trên thiết bị. Bản thư mời và ảnh chia sẻ vẫn có thể chọn ngôn ngữ riêng.
+
+Trang chủ có bốn lối tắt đến thư viện, cúng dường, gọi chùa và chỉ đường. Trên điện thoại, chạm tên chùa để về trang chủ. Vào Kinh để chọn Tụng kinh hoặc Kinh Pháp Cú. Vào Thêm để điều chỉnh giao diện.
+
+Bản này giữ dữ liệu kinh của V72. Đã kiểm tra hiển thị, chưa hiệu đính toàn văn bản dịch. Trước khi đăng, nên nhờ quý Sư duyệt thuật ngữ Khmer và Pāḷi, thử đọc trên điện thoại thật và kiểm tra các tệp bổ sung trong kho đang dùng.
+
+## Kinh Pháp Cú
+
+Mở Kinh Pháp Cú và nhập số kệ từ 1 đến 423, ví dụ 41 hoặc ៤១. Chọn khung Khmer và chạm vào kính lúp bên dưới kệ để xem bản dịch đậm nét. Dùng dấu cộng hoặc trừ rồi vuốt để đọc. Có thể đối chiếu với trang sách gốc ở cuối phẩm. Một số đoạn nguồn dịch chung nhiều kệ, nên số trên hình có thể là một khoảng.
+
+Trong cửa sổ chia sẻ, chọn Khmer, Việt hoặc Anh rồi chọn lưu PNG. Gửi dạng tệp để hạn chế ứng dụng nhắn tin nén lại ảnh. Khi sao chép chữ ở khung Khmer, phần bản quét vẫn là ảnh. Không có bản dịch đánh máy thay thế cho bản quét.
+
+Nguồn Pāḷi, bản Việt, bản Anh, bản quét tập 52, logo và thông tin chùa được giữ từ gói gốc. Phông Noto kèm giấy phép trong fonts/OFL.txt. Khi lần đầu mở bản quét cần có mạng.
+
 
 ## Cập nhật từ GitHub lên Cloudflare Workers
 
