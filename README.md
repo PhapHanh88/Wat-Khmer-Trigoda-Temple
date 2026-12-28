@@ -1,4 +1,4 @@
-# Wat Khmer Trigoda Temple V77
+# Wat Khmer Trigoda Temple V79
 
 ## Nghe thử trên điện thoại
 
@@ -23,6 +23,7 @@ Mở Học → Nghe thử giọng đọc. Chọn từng tiếng. Máy cần có 
 ## Cập nhật từ bản V76
 
 Giải nén gói ngoài. Nếu kho đang chạy bản V76 đầy đủ, chỉ cần thay temple.zip và build.mjs cùng tên ở thư mục gốc. Giữ audio và thông báo hiện tại. Không chép đè audio/thong-bao.txt nếu kho đã cập nhật tin. Trên Cloudflare giữ Build command trống, Deploy command là npx wrangler deploy, thư mục gốc là /. GitHub Actions có thể tự tạo giọng phát sinh phí nếu đã cài khóa Azure. Kiểm tra ngân sách trước khi thay temple.zip.
+
 ## Giọng đọc
 
 - Kiểm tra miễn phí bằng `node tao-giong.mjs --check`. Lệnh này không gửi nội dung tới Azure.
