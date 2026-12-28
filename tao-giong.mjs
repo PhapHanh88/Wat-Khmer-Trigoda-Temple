@@ -28,10 +28,10 @@ const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // segs: câu có nhiều thứ tiếng thì mỗi đoạn một giọng, ví dụ địa chỉ tiếng Anh trong câu tiếng Việt.
-async function tts(text, v, segs) {
+async function tts(text, v, segs, maxTries = 6) {
   const part = (x, w) => `<voice name='${w.name}'><prosody rate='${w.rate}'>${esc(x)}</prosody></voice>`;
   const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${v.lang}'>${segs ? segs.map(([c, x]) => part(x, VOICE[c] || v)).join('') : part(text, v)}</speak>`;
-  for (let tryNo = 1; tryNo <= 6; tryNo++) {
+  for (let tryNo = 1; tryNo <= maxTries; tryNo++) {
     let r;
     try { r = await fetch(`https://${REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
       method: 'POST',
@@ -63,14 +63,11 @@ if(!Number.isSafeInteger(budget)||budget<1)throw Error('MAX_CHARS must be a posi
 let used=0,skipped=0,need=0;
 const counts={vi:0,km:0,en:0};
 const valid=f=>fs.existsSync(f)&&fs.statSync(f).size>500;
-// 3 nguyên âm độc lập tiếng Khmer đứng lẻ mà giọng Azure km-KH-SreymomNeural không phát âm được: bỏ qua để không báo lỗi cả lượt chạy.
-const SKIP_KM = new Set(['ឭ', 'ឮ', 'ឩ', 'ឳ']);
 let made = 0, failed = 0, streak = 0;
 const T0 = Date.now(), LIMIT = Number(process.env.MAX_MS) || 5 * 3600e3; // dừng trước giới hạn 6 giờ của GitHub để kịp lưu
 for (const { t, c, s } of list) {
   const v = VOICE[c]; if (!Object.hasOwn(counts,c)||typeof t!=='string'||!t.trim()||(s&&(!Array.isArray(s)||!s.every(([code,x])=>Object.hasOwn(counts,code)&&typeof x==='string'))))throw Error('Invalid voice record');
   counts[c]++;
-  if (c === 'km' && SKIP_KM.has(t.trim())) continue;
   const f = 'audio/' + fileName(t, c);
   if(want.has(f))continue;
   want.add(f);
@@ -78,8 +75,12 @@ for (const { t, c, s } of list) {
   const chars=s?s.reduce((sum,x)=>sum+x[1].length,0):t.length;
   need+=chars;
   if(check||used+chars>budget||Date.now()-T0>LIMIT||streak>=3){skipped++;continue}
-  try { fs.writeFileSync(f+".tmp", await tts(t, v, s));fs.renameSync(f+".tmp",f); used+=chars; made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
-  catch (e) { failed++; streak++; console.error(e.message); if (/Khóa Azure/.test(e.message)) streak=3; }
+  const isSingleChar = t.trim().length <= 1;
+  try { fs.writeFileSync(f+".tmp", await tts(t, v, s, isSingleChar ? 1 : 6));fs.renameSync(f+".tmp",f); used+=chars; made++; streak = 0; if (made % 50 === 0) console.log('Đã tạo', made); }
+  catch (e) {
+    if (isSingleChar && !/Khóa Azure/.test(e.message)) { console.warn('Bỏ qua ký tự đơn Azure không đọc:', t); }
+    else { failed++; streak++; console.error(e.message); if (/Khóa Azure/.test(e.message)) streak=3; }
+  }
   await sleep(3100); // giữ dưới 20 lần mỗi phút (gói Free)
 }
 const files=[...want].filter(valid).map(f=>f.slice(6)).sort();
