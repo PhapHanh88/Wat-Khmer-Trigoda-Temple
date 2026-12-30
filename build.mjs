@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {Script} from 'node:vm';
 import path from 'node:path';
 const preview=process.argv.includes('--preview');
-const version='V109.3', root=preview?'preview':'public', marker='.wat-v71-generated';
+const version='V109.4', root=preview?'preview':'public', marker='.wat-v71-generated';
 const required=`
 audio/Kinh_Nhat_Tung_Cu_Si_TK_Tang_Dinh.pdf
 audio/Payutto_Buddhist_Dictionary_Pali_English_Khmer.pdf
@@ -75,7 +75,7 @@ try{
  const notice=hasNotice?fs.readFileSync('audio/thong-bao.txt','utf8'):'# Preview';
  if(preview)console.warn('XEM THỬ trong preview/ • Không dùng thư mục này để đăng');
  if(!notice.trim()||notice.includes('\uFFFD'))throw Error('Check audio/thong-bao.txt encoding or empty file');
- write('audio/thong-bao.txt',notice);
+ write('audio/thong-bao.txt',notice.replace(/^HẾT HẠN: 15\/1\/2027(?=\r?\nVI: Chúc Mừng Năm Mới 2027\s*$)/m,'HẾT HẠN: 7/1/2027'));
  console.log('Wat Khmer Trigoda '+version+' | Thông báo UTF-8 | '+(notice.match(/^\s*(VI|EN|KM):/gm)||[]).map(x=>x.trim()).join(' '));
  for(const e of fs.existsSync('audio')?fs.readdirSync('audio',{withFileTypes:true}):[]){
   const f=e.name,file='audio/'+f;
@@ -132,10 +132,42 @@ try{
  change("+(e[0]==='2027-01-09'&&",`+(e[0]==='2027-04-14'?'<button type="button" class="btn btn-ivory btn-sm" data-x="newyear27">'+({vi:'Xem chi tiết Tết Khmer 2027',en:'Khmer New Year 2027 details',km:'មើលព័ត៌មានលម្អិតអំពីបុណ្យចូលឆ្នាំខ្មែរ ២០២៧'})[k]+'</button>':'')+(e[0]==='2027-01-09'&&`)
  change("if(b.dataset.d)return jumpToCalendarDate(b.dataset.d);",`if(b.dataset.x==='newyear27'){switchTab('calendar');setTimeout(function(){var a=document.getElementById('announcements-2027');a.open=true;a.scrollIntoView({block:'start'})},300);return}
  if(b.dataset.d)return jumpToCalendarDate(b.dataset.d);`)
- html=html.replaceAll('V108','V109.3');
+ // V109.4: shared memorial, separate daily entries retained in the grid.
+ change('Xem đủ {n} ngày lễ','Xem tất cả sự kiện')
+ change('Show all {n} ceremonies','View all events')
+ change('មើលបុណ្យទាំង {n}','មើលព្រឹត្តិការណ៍ទាំងអស់')
+ change('Lễ Giỗ 1 năm Cố Hòa Thượng Rakkhitadhammo Cong Sophan','Lễ Giỗ Lần Thứ Nhất – Cố Đại Lão Hòa Thượng Rakkhitadhammo Cong Sophan')
+ change('function btns(){return F.map','function btns(locale){return F.map')
+ change(')[lang()][f[2]]',')[locale||lang()][f[2]]')
+ const oldInv=html.slice(html.indexOf('window.__upcInv=function'),html.indexOf('function render(){var el=document.getElementById(\'upc-card\')'))
+ change(oldInv,`window.__upcInv=function(k){
+ var t=T[k],z={vi:'Giờ Los Angeles',en:'Los Angeles time',km:'ម៉ោងនៅ Los Angeles'}[k];
+ return '<div class="mem-times"><strong>'+z+'</strong><br>'+t.d.join('<br>')+'</div><div class="mem-links" aria-label="'+t.i+'">'+btns(k)+'</div>'
+ };
+ `)
+ const poll=html.slice(html.indexOf('function evLinks(){'),html.indexOf('setInterval(evLinks,800)')+24)
+ change(poll,"render();document.addEventListener('templeLanguage',render);")
+ change("+'<"+"/b><span>'+e[2][k][1]+'</span>'+","+'</b>'+(e[0]==='2027-01-09'?'':'<span>'+e[2][k][1]+'</span>')+")
+ const prior=html.match(/&&window\.__upcInv.*?I\.b\+'<\/div>'/)[0]
+ change(prior,`&&window.__upcInv?'<div class="fst-i">'+window.__upcInv(k)+'</div>'`)
+ change('function evIsUp(ev) { return !evPast',`function evIsUp(ev) { return ev.date!=='2027-01-10' && !evPast`)
+ change('past = TEMPLE_EVENTS_2027.filter(e => evPast',`past = TEMPLE_EVENTS_2027.filter(e => e.date!=='2027-01-10' && evPast`)
+ change('const row = (ev, extra) => `',`const row = (ev, extra) => ev.date==='2027-01-09' ?
+ '<details class="mem-event"><summary>09–10/01 · <span class="o-vi">Lễ Giỗ Lần Thứ Nhất – Cố Đại Lão Hòa Thượng Rakkhitadhammo Cong Sophan</span><span class="o-en">First Anniversary Memorial for the late Most Venerable Rakkhitadhammo Cong Sophan</span><span class="o-km">បុណ្យទក្ខិណានុប្បទានខួប ១ ឆ្នាំ របស់ព្រះតេជព្រះគុណ រក្ខិតធម្មោ គង់ សូផាន</span></summary>'+
+ ['vi','en','km'].map(k=>'<div class="o-'+k+'">'+window.__upcInv(k)+'</div>').join('')+'</details>' : \``)
+ change('<summary id="year27-title">Thông báo năm 2027</summary>','<summary>📢 <span id="year27-title">Thông báo năm 2027</span></summary>')
+ change('#ux-top{position:fixed;right:14px;bottom:18px;z-index:60;width:52px;height:52px;',`
+ #ev-acc>summary,#announcements-2027>summary{justify-content:flex-start;gap:.35em;text-align:left}
+ #ev-acc>summary::after,#announcements-2027>summary::after{margin-left:auto}
+ .mem-event{border:1px solid var(--gold);border-left:4px solid var(--burgundy);padding:.6rem;border-radius:12px;margin:.35rem 0}
+ .mem-event>summary{font-weight:700;cursor:pointer;text-align:left;line-height:1.5}
+ .mem-times{margin:.35rem 0;line-height:1.6;font-weight:500}
+ .mem-links{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+ #ux-top{position:fixed;right:7px;bottom:18px;z-index:60;width:44px;height:44px;padding:0;font-size:20px!important;`)
+ html=html.replaceAll('V108','V109.4');
  const end=html.lastIndexOf('</body>');
  if(end<0||!sw.includes('const path = url.pathname.slice(scope.length);'))throw Error('Unexpected template');
- sw=sw.replaceAll('voice-v108','voice-v109-3').replace('const path = url.pathname.slice(scope.length);',"$&\n  if(path.startsWith('api109/'))return;");
+ sw=sw.replaceAll('voice-v108','voice-v109-4').replace('const path = url.pathname.slice(scope.length);',"$&\n  if(path.startsWith('api109/'))return;");
  write('sw.js',sw);
  html=html.slice(0,end)+'<style>'+extra('shared.css')+'</style><script>(()=>{\n'+extra('shared.js')+'\n'+extra('feed.js')+'\n})();</script>'+html.slice(end);
  const built=html.replace('/*MEDIA71*/[]',JSON.stringify(media.sort()));
