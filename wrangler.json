@@ -12,5 +12,5 @@
   "build": {
     "command": "node build.mjs"
   },
-  "main": "v109/public.mjs"
+  "main": "public-v109.mjs"
 }
