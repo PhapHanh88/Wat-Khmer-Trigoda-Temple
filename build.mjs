@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {Script} from 'node:vm';
 import path from 'node:path';
 const preview=process.argv.includes('--preview');
-const version='V110.9', root=preview?'preview':'public', marker='.wat-v71-generated';
+const version='V110.10', root=preview?'preview':'public', marker='.wat-v71-generated';
 const required=`
 audio/Kinh_Nhat_Tung_Cu_Si_TK_Tang_Dinh.pdf
 audio/Payutto_Buddhist_Dictionary_Pali_English_Khmer.pdf
@@ -267,7 +267,7 @@ try{
  </style></head>`)
  const end=html.lastIndexOf('</body>');
  if(end<0||!sw.includes('const path = url.pathname.slice(scope.length);'))throw Error('Unexpected template');
- sw=sw.replaceAll('voice-v108','voice-v110-9').replace('const path = url.pathname.slice(scope.length);',"$&\n  if(path.startsWith('api109/'))return;");
+ sw=sw.replaceAll('voice-v108','voice-v110-10').replace('const path = url.pathname.slice(scope.length);',"$&\n  if(path.startsWith('api109/'))return;");
  write('sw.js',sw);
  html=html.slice(0,end)+greeting+ritual+'<style>'+extra('shared.css')+'</style><script>(()=>{\n'+extra('shared.js')+'\n'+extra('feed.js').replace("const l=lang(),t=", "window.ringEvents27(events);const l=lang(),t=")+'\n})();</script>'+html.slice(end);
  const motion='s.innerHTML=h;s.classList.add(\'open\');';
@@ -430,6 +430,10 @@ document.addEventListener('visibilitychange',back118);window.addEventListener('p
  html=html.replace(" if(b.dataset.f)return toggle('d:'+b.dataset.f);if(b.dataset.s)return share(+b.dataset.s);",()=>" if(b.dataset.f)return toggle('d:'+b.dataset.f);");
  html=html.replace("  '<a href=\"https://www.google.com/maps/search/?api=1&query=1720+Beverly+Blvd+Los+Angeles+CA+90026\" target=\"_blank\" rel=\"noopener\"><span class=\"ic\">📍</span>'+t.map+'<span class=\"sm\">'+t.maps+'</span></a>';",()=>"  '<button type=\"button\" onclick=\"openAbout(&quot;ct&quot;)\"><span class=\"ic\">📍</span>'+t.map+'<span class=\"sm\">'+t.maps+'</span></button>';");
  html=html.replace("      if (el.hasAttribute('placeholder') && !/^(ct-|merit-phone)/.test(el.id)) {",()=>"      if (el.hasAttribute('placeholder')) {");
+ // V110.10. Giữ nút nhắn tin trực tiếp đến số của chùa.
+ change("call:'Gọi',zel:","call:'Gọi',sms:'Nhắn tin',zel:");change("call:'Call',zel:","call:'Call',sms:'Text',zel:");change("call:'ហៅ',zel:","call:'ហៅ',sms:'ផ្ញើសារ',zel:");
+ change("'+x.call+' (213) 353-0697</a>","'+x.call+' (213) 353-0697</a><a class=\"c1 c4\" href=\"sms:+12133530697\"><span aria-hidden=\"true\">💬</span>'+x.sms+'</a>");
+ change("#ux-ct .g3 .c3{background:#274969!important}","#ux-ct .g3 .c3{background:#274969!important}#ux-ct .g3 .c4{background:#8a5710!important}");
  if(/generateMeritSlip|sendMeritSlip|sendTempleSms|id="(?:ct-title|pe-title|merit-|ct-msg)|pickOffer|addPersonalEvent|navigator.share|!form\|\|!hist/.test(html)) throw Error('Unexpected public form');
  }
  const built=html.replace('/*MEDIA71*/[]',JSON.stringify(media.sort()));
