@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {Script} from 'node:vm';
 import path from 'node:path';
 const preview=process.argv.includes('--preview');
-const version='V111', root=preview?'preview':'public', marker='.wat-v71-generated';
+const version='V112', root=preview?'preview':'public', marker='.wat-v71-generated';
 const required=`
 audio/Kinh_Nhat_Tung_Cu_Si_TK_Tang_Dinh.pdf
 audio/Payutto_Buddhist_Dictionary_Pali_English_Khmer.pdf
@@ -457,6 +457,41 @@ document.addEventListener('visibilitychange',back118);window.addEventListener('p
  }
  if(/generateMeritSlip|sendMeritSlip|sendTempleSms|id="(?:ct-title|pe-title|merit-|ct-msg)|pickOffer|addPersonalEvent|navigator.share|!form\|\|!hist/.test(html)) throw Error('Unexpected public form');
  }
+ // V112 • A single catalogue in Kinh, linked from Library and search.
+ write('muc-luc-110.pdf',fs.readFileSync('muc-luc-110.pdf'));
+ function edit112(a,b){
+   if(html.split(a).length!==2)throw Error('Check V112 anchor '+a);
+   html=html.replace(a,()=>b);
+ }
+ edit112("tpk:[tpkMake()]","tpk:[]");
+ edit112("var groups={tpk:[]","$('tab-dhamma').prepend(tpkMake());var groups={tpk:[]");
+ edit112("function libPick(k){","function libPick(k){if(k==='tpk')return window.tpkOpen();");
+ edit112("openLibrary('tpk','tpk-acc');tpkQ=",`switchTab('dhamma');var d=$('tpk-acc');d.open=true;setTimeout(function(){scrollToEl(d,85)},160);tpkQ=`);
+ edit112('<p id="tpk-note"></p>',`<div id="tpk-tools"><a id="tpk-pdf" href="./muc-luc-110.pdf" target="_blank" rel="noopener"></a><a id="tpk-last" target="_blank" rel="noopener noreferrer" hidden></a></div><p id="tpk-note"></p>`);
+ edit112("function tpkPaint(){",`function lastVolume(){
+  var a=$('tpk-last'),l=tpkL(),v;
+  try{v=TPK.v[Number(localStorage.getItem('wat.lastVolume'))-1]}catch(e){}
+  if(!v)return;
+  a.hidden=false;a.href=v.u;a.textContent=({vi:'Mở lại tập ',en:'Reopen volume ',km:'បើកភាគទី '})[l]+tpkNum(v.n);
+ }
+ function tpkPaint(){`);
+ edit112("d.querySelector('#tpk-q').addEventListener",`d.addEventListener('click',function(e){
+  var a=e.target.closest('a.tpk-r');if(!a)return;
+  var v=TPK.v.find(function(v){return v.u===a.getAttribute('href')});
+  if(v){try{localStorage.setItem('wat.lastVolume',v.n)}catch(e){}lastVolume()}
+ });
+ d.querySelector('#tpk-q').addEventListener`);
+ edit112("textContent='☸️ '+x.n;",`textContent='☸ '+x.n+' · '+x.c;
+ $('tpk-pdf').textContent=({vi:'Mục lục PDF',en:'PDF index',km:'មាតិកា PDF'})[l];lastVolume();`);
+ edit112('#ux-libtop button[data-k=tpk]{',`#ux-lg-tpk{display:none!important}
+ #tab-dhamma>#tpk-acc{margin:0 0 .8rem;border:1px solid #c9ab6e;border-radius:16px;background:#fffaf0;box-shadow:0 3px 7px #58341314;scroll-margin-top:90px}
+ #tpk-acc>summary{font-size:1.09rem;line-height:1.55;min-height:52px;padding:.7rem .9rem;gap:.35rem}
+ #tpk-tools{display:flex;flex-wrap:wrap;gap:.5rem}
+ #tpk-tools a:not([hidden]){display:flex;align-items:center;min-height:44px;padding:0 .8rem;border-radius:12px;background:#f5ead2;color:#702339;font-weight:700}
+ #tpk-acc .tpk-r b,#tpk-acc #tpk-list summary b{font-size:1rem}
+ #ux-libtop button[data-k=tpk]{`);
+ edit112('aria-hidden="true">↗</u>','aria-hidden="true">›</u>');
+
  const built=html.replace('/*MEDIA71*/[]',JSON.stringify(media.sort()));
  write('index.html',built);
  for(const [,attrs,source] of built.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(!attrs.includes('application/json'))new Script(source);
