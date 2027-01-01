@@ -23,6 +23,15 @@ async function file(db, id, admin = false) {
 var public_default = { async fetch(req, env) {
   const u = new URL(req.url), p = u.pathname;
   if (!p.startsWith("/api109/")) return env.ASSETS.fetch(req);
+  if (p === "/api109/listen" && req.method==="POST") {
+    if (!env.DB || req.headers.get("origin")!==u.origin || req.headers.get("x-temple")!=="139") return json({},403);
+    const label=req.headers.get("x-track")||"";
+    if(!/^(?:v(?:[1-9]|[1-9][0-9]|10[0-9]|110)|c(?:[1-9]|[12][0-9])|d(?:[1-9]|[1-9][0-9]|[1-3][0-9]{2}|4[0-1][0-9]|42[0-3]))$/.test(label)) return json({},400);
+    try {
+      await env.DB.prepare("INSERT INTO totals(day,kind,label,views) VALUES(?,'play',?,1) ON CONFLICT(day,kind,label) DO UPDATE SET views=views+1").bind(nowLA().slice(0,10),label).run();
+      return json({});
+    } catch {return json({},503)}
+  }
   if (p === "/api109/open" && req.method === "POST") {
     if (!env.DB || req.headers.get("origin") !== u.origin || req.headers.get("x-temple") !== "109") return json({}, 403);
     try {
