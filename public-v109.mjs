@@ -49,6 +49,19 @@ var public_default = { async fetch(req, env) {
   if (!env.DB) return json({}, 503);
   try {
     if (p.startsWith("/api109/file/")) return await file(env.DB, p.slice(13));
+    // V141. Phần chùa tự chỉnh. Chưa có bảng thì trả về rỗng, app dùng bản gốc.
+    if (p === "/api109/site") {
+      const { results } = await env.DB.prepare("SELECT key,value FROM site").all().catch((e) => { if (/no such table/i.test(String(e?.message) + String(e?.cause?.message))) return { results: [] }; throw e; });
+      const site = {};
+      for (const r of results) try { site[r.key] = JSON.parse(r.value); } catch {}
+      return json({ site });
+    }
+    if (p.startsWith("/api109/site-photo/")) {
+      const id = p.slice(19);
+      if (!idOK(id)) return json({}, 404);
+      const row = await env.DB.prepare("SELECT data FROM site_media WHERE id=?").bind(id).first();
+      return row ? response(new Uint8Array(row.data), 200, "image/jpeg", { "cache-control": "public, max-age=31536000, immutable", "content-security-policy": "default-src 'none'; sandbox" }) : json({}, 404);
+    }
     if (p != "/api109/posts") return json({}, 404);
     const events = u.searchParams.get("events") === "1", offset = Math.max(0, Math.min(1e5, parseInt(u.searchParams.get("offset")) || 0));
     const t = nowLA(), size = events ? 20 : 6;
