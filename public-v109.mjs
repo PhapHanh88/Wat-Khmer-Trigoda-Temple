@@ -34,8 +34,8 @@ function vol142(key, size) {
   return { kind, n };
 }
 async function list142(env, fresh) {
-  if (index142 && !fresh && Date.now() - when142 < 6e5) return index142;
-  const out = { pdf: {}, mp3: {}, lost: [], twice: [] };
+  if (index142 && !fresh && Date.now() - when142 < (Object.keys(index142.pdf).length + Object.keys(index142.mp3).length === 220 ? 6e5 : 6e4)) return index142;
+  const out = { pdf: {}, mp3: {}, lost: [], twice: [], same: [] }, seen = {};
   let cursor, page = 0;
   do {
     const r = await env.KINH.list({ limit: 1000, cursor });
@@ -49,6 +49,7 @@ async function list142(env, fresh) {
       const good = (x) => v.kind === "pdf" && x.size === PDFSIZE142[v.n - 1] ? 1 : 0;
       if (!old || good(o) > good(old) || good(o) === good(old) && o.size > old.size) out[v.kind][v.n] = { key: o.key, size: o.size };
     }
+    for (const o of r.objects) { const v = o.size && o.etag && vol142(o.key, o.size); if (v && v.n) { const k = o.etag + o.size; if (seen[k] && seen[k] !== v.kind + " " + v.n) out.same.push(seen[k] + " = " + v.kind + " " + v.n); else seen[k] = v.kind + " " + v.n; } }
     cursor = r.truncated ? r.cursor : void 0;
   } while (cursor && ++page < 10);
   index142 = out; when142 = Date.now();
@@ -62,7 +63,17 @@ async function kinh142(req, env, p) {
     if (p === "/api109/kinh/kiem-tra") {
       if (Date.now() - when142 < 3e4 && index142) ; else await list142(env, true);
       const x = index142, all = Array.from({ length: 110 }, (_, i) => i + 1), miss = (k) => all.filter((n) => !x[k][n]).join(", ") || "không thiếu", bad = all.filter((n) => x.pdf[n] && x.pdf[n].size !== PDFSIZE142[n - 1]);
-      return response(["KIỂM TRA KHO TAM TẠNG", "", "PDF: " + Object.keys(x.pdf).length + " / 110", "Thiếu PDF: " + miss("pdf"), "PDF khác dung lượng gốc: " + (bad.join(", ") || "không có"), "", "MP3: " + Object.keys(x.mp3).length + " / 110", "Thiếu MP3: " + miss("mp3"), "", "Trùng tập: " + ([...new Set(x.twice)].join(", ") || "không có"), "Không đọc được số tập: " + (x.lost.length ? x.lost.length + " tệp\n" + x.lost.slice(0, 60).join("\n") : "không có")].join("\n"), 200, "text/plain;charset=UTF-8");
+      return response(["KIỂM TRA KHO TAM TẠNG", "", "PDF: " + Object.keys(x.pdf).length + " / 110", "Thiếu PDF: " + miss("pdf"), "PDF khác dung lượng gốc: " + (bad.join(", ") || "không có"), "", "MP3: " + Object.keys(x.mp3).length + " / 110", "Thiếu MP3: " + miss("mp3"), "MP3 nhỏ bất thường (dưới 5 MB): " + (all.filter((n) => x.mp3[n] && x.mp3[n].size < 5e6).join(", ") || "không có"), "", "Hai tập chung một tệp: " + (x.same.join(", ") || "không có"), "Trùng tập: " + ([...new Set(x.twice)].join(", ") || "không có"), "Không đọc được số tập: " + (x.lost.length ? x.lost.length + " tệp\n" + x.lost.slice(0, 60).join("\n") : "không có")].join("\n"), 200, "text/plain;charset=UTF-8");
+    }
+    if (p === "/api109/kinh/kiem-tra/ky") {
+      const x = await list142(env), bad = []; let good = 0;
+      const todo = Array.from({ length: 110 }, (_, i) => i + 1).filter((n) => x.mp3[n]);
+      for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(async (n) => {
+        const o = await env.KINH.get(x.mp3[n].key, { range: { offset: 0, length: 16 } }), b = o ? new Uint8Array(await o.arrayBuffer()) : [];
+        const id3 = b[0] === 73 && b[1] === 68 && b[2] === 51, frame = b[0] === 255 && (b[1] & 224) === 224, m4 = b[4] === 102 && b[5] === 116 && b[6] === 121 && b[7] === 112;
+        id3 || frame || m4 ? good++ : bad.push(n);
+      }));
+      return response(["KIỂM TRA ĐẦU TỆP MP3", "", "Đúng là tệp âm thanh: " + good + " / 110", "Không phải tệp âm thanh: " + (bad.sort((a, b) => a - b).join(", ") || "không có"), "", "Dung lượng (MB):", ...todo.map((n) => "Tập " + n + ": " + (x.mp3[n].size / 1e6).toFixed(1))].join("\n"), 200, "text/plain;charset=UTF-8");
     }
     const m = /^\/api109\/kinh\/(pdf|mp3)\/(\d{1,3})$/.exec(p), o = m && (await list142(env))[m[1]][+m[2]];
     if (!o) return json({}, 404);
