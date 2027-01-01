@@ -20,9 +20,77 @@ async function file(db, id, admin = false) {
 }
 
 // ../work109/source/v109/public.mjs
+// V142. Kho Tam Tạng trên R2. Số tập lấy từ tên tệp, nên thứ tự hay thư mục trong R2 không quan trọng.
+const PDFSIZE142 = [48712078,41252592,39171151,61351989,46363300,56613103,41461641,42114576,47048069,47879574,55262241,54528599,52567934,32385623,33202867,48995758,48614160,42624570,44587986,59917526,32167598,50933001,55355324,65046463,37889220,54077354,30737879,46251630,34225734,29718918,37635636,31538528,39169476,27365393,57723642,47635263,33765118,42254977,39132924,27228399,59303118,40530241,33346653,31317523,30069800,38103822,16573152,45913563,28860328,50644499,42891744,45374492,20982093,16464000,24661985,31402292,29605522,24259284,35043793,31079636,26712152,24087967,28062246,41158029,37476632,51394315,43964311,44446486,44671686,53828516,47830544,13695947,27908083,33597794,44345168,28769499,35768271,37206672,36219522,32411410,40098132,40288580,44769154,33228850,49352245,30517113,50208267,31584719,36685707,26865648,24817134,44879416,36780805,37352321,47830623,29907351,46649965,38679032,35368478,45214551,34364725,31263970,32933381,31135494,34385051,32252884,34413537,26592587,39402618,34695079];
+let index142 = null, when142 = 0;
+function vol142(key, size) {
+  const m = /^(.*)\.(pdf|mp3|m4a)$/i.exec(key.split("/").pop().normalize("NFC").trim());
+  if (!m) return null;
+  const kind = m[2].toLowerCase() === "pdf" ? "pdf" : "mp3";
+  const name = m[1].replace(/[\u17e0-\u17e9]/g, (c) => c.charCodeAt(0) - 0x17e0).replace(/\s*\(\d{1,2}\)\s*$/, "").replace(/v2[-_ ]/i, "");
+  const nums = (name.match(/\d+/g) || []).map(Number).filter((n) => n >= 1 && n <= 110);
+  let n = nums.length ? nums[nums.length - 1] : 0;
+  if (!n && kind === "pdf") n = PDFSIZE142.indexOf(size) + 1;
+  return { kind, n };
+}
+async function list142(env, fresh) {
+  if (index142 && !fresh && Date.now() - when142 < 6e5) return index142;
+  const out = { pdf: {}, mp3: {}, lost: [], twice: [] };
+  let cursor, page = 0;
+  do {
+    const r = await env.KINH.list({ limit: 1000, cursor });
+    for (const o of r.objects) {
+      if (o.key.endsWith("/")) continue;
+      const v = vol142(o.key, o.size);
+      if (!v || !v.n || !o.size) { out.lost.push(o.key); continue; }
+      const old = out[v.kind][v.n];
+      if (old) out.twice.push(v.kind + " " + v.n);
+      // Trùng tập thì ưu tiên đúng dung lượng gốc, rồi tới tệp lớn hơn.
+      const good = (x) => v.kind === "pdf" && x.size === PDFSIZE142[v.n - 1] ? 1 : 0;
+      if (!old || good(o) > good(old) || good(o) === good(old) && o.size > old.size) out[v.kind][v.n] = { key: o.key, size: o.size };
+    }
+    cursor = r.truncated ? r.cursor : void 0;
+  } while (cursor && ++page < 10);
+  index142 = out; when142 = Date.now();
+  return out;
+}
+async function kinh142(req, env, p) {
+  if (req.method !== "GET" && req.method !== "HEAD") return json({}, 405);
+  if (!env.KINH) return p === "/api109/kinh" ? json({ pdf: [], mp3: [] }) : response("Chưa nối kho R2 (KINH).", 503, "text/plain;charset=UTF-8");
+  try {
+    if (p === "/api109/kinh") { const x = await list142(env); return json({ pdf: Object.keys(x.pdf).map(Number), mp3: Object.keys(x.mp3).map(Number) }); }
+    if (p === "/api109/kinh/kiem-tra") {
+      if (Date.now() - when142 < 3e4 && index142) ; else await list142(env, true);
+      const x = index142, all = Array.from({ length: 110 }, (_, i) => i + 1), miss = (k) => all.filter((n) => !x[k][n]).join(", ") || "không thiếu", bad = all.filter((n) => x.pdf[n] && x.pdf[n].size !== PDFSIZE142[n - 1]);
+      return response(["KIỂM TRA KHO TAM TẠNG", "", "PDF: " + Object.keys(x.pdf).length + " / 110", "Thiếu PDF: " + miss("pdf"), "PDF khác dung lượng gốc: " + (bad.join(", ") || "không có"), "", "MP3: " + Object.keys(x.mp3).length + " / 110", "Thiếu MP3: " + miss("mp3"), "", "Trùng tập: " + ([...new Set(x.twice)].join(", ") || "không có"), "Không đọc được số tập: " + (x.lost.length ? x.lost.length + " tệp\n" + x.lost.slice(0, 60).join("\n") : "không có")].join("\n"), 200, "text/plain;charset=UTF-8");
+    }
+    const m = /^\/api109\/kinh\/(pdf|mp3)\/(\d{1,3})$/.exec(p), o = m && (await list142(env))[m[1]][+m[2]];
+    if (!o) return json({}, 404);
+    const head = { "accept-ranges": "bytes", "cache-control": "public, max-age=86400", "content-disposition": 'inline; filename="Tam-Tang-' + m[2].padStart(3, "0") + "." + o.key.split(".").pop().toLowerCase() + '"' };
+    const mime = m[1] === "pdf" ? "application/pdf" : /m4a$/i.test(o.key) ? "audio/mp4" : "audio/mpeg";
+    const ask = req.headers.get("range"), r = ask && /^bytes=(\d*)-(\d*)$/.exec(ask.trim());
+    let range, status = 200, length = o.size;
+    if (r && (r[1] || r[2])) {
+      const from = r[1] ? +r[1] : Math.max(0, o.size - +r[2]), to = r[1] && r[2] ? Math.min(+r[2], o.size - 1) : o.size - 1;
+      if (from > to || from >= o.size) return response(null, 416, mime, { ...head, "content-range": "bytes */" + o.size });
+      range = { offset: from, length: to - from + 1 }; status = 206; length = range.length;
+      head["content-range"] = "bytes " + from + "-" + to + "/" + o.size;
+    }
+    head["content-length"] = String(length);
+    if (req.method === "HEAD") return response(null, status, mime, head);
+    const body = await env.KINH.get(o.key, range ? { range } : void 0);
+    if (!body) { index142 = null; return json({}, 404); }
+    head.etag = body.httpEtag;
+    return response(body.body, status, mime, head);
+  } catch {
+    return json({}, 503);
+  }
+}
+
 var public_default = { async fetch(req, env) {
   const u = new URL(req.url), p = u.pathname;
   if (!p.startsWith("/api109/")) return env.ASSETS.fetch(req);
+  if (p === "/api109/kinh" || p.startsWith("/api109/kinh/")) return kinh142(req, env, p);
   if (p === "/api109/listen" && req.method==="POST") {
     if (!env.DB || req.headers.get("origin")!==u.origin || req.headers.get("x-temple")!=="139") return json({},403);
     const label=req.headers.get("x-track")||"";

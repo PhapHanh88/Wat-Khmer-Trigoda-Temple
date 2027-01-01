@@ -19,5 +19,11 @@
       "database_name": "temple-news",
       "database_id": "6fe5bff1-83a5-4e98-9a89-a7a5daf9c0b5"
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "KINH",
+      "bucket_name": "wat-khmer-trigoda-kinh"
+    }
   ]
 }
